@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="flex-between">
+        <div>
+            <h2>{{ room.name }}</h2>
+            <p class="text-sec">Code: <strong style="color: var(--primary); font-family: monospace; font-size: 1.4rem; letter-spacing: 2px;">{{ room.code }}</strong></p>
+        </div>
+        <div class="text-right">
+            <div class="text-sec" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Exchange Date</div>
+            <!-- DATE FORMAT FIX: Split YYYY-MM-DD, Reverse to DD-MM-YYYY, Join with / -->
+            <div style="font-size: 1.2rem; font-weight: 600;">
+                {{ room.exchange_date.split('/') | reverse | join('/') }}
+            </div>
+        </div>
+    </div>
+    
+    <div style="height: 1px; background: rgba(255,255,255,0.1); margin: 2rem 0;"></div>
+
+    <!-- Assignments Section -->
+    <div id="status-section">
+        {% if room.is_locked %}
+            <div style="background: rgba(255, 51, 102, 0.1); border: 1px solid var(--primary); padding: 2rem; border-radius: 16px; text-align: center;">
+                <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Assignment Revealed</h3>
+                
+                {% if my_assignment %}
+                    <p class="text-sec">You are the Secret Santa for</p>
+                    <h1 style="font-size: 3rem; margin: 1rem 0; text-shadow: 0 0 20px rgba(255, 51, 102, 0.5);">{{ my_assignment }}</h1>
+                    
+                    <div style="background: rgba(0,0,0,0.3); padding: 1.5rem; border-radius: 12px; text-align: left; max-width: 500px; margin: 0 auto;">
+                        <span style="color: var(--secondary); font-size: 0.8rem; font-weight: bold; text-transform: uppercase;">Their Preferences</span>
+                        <p style="margin-top: 0.5rem; line-height: 1.6;">{{ target_prefs }}</p>
+                    </div>
+                {% else %}
+                    <p>Assignment error.</p>
+                {% endif %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 2rem;">
+                <h3 class="text-sec">Waiting for Admin to start...</h3>
+                {% if current_user.id == room.admin_id %}
+                    <div style="margin-top: 2rem;">
+                        <form action="{{ url_for('lock_room', code=room.code) }}" method="POST">
+                            <button class="btn btn-primary">Lock Room & Assign</button>
+                        </form>
+                        <p class="text-sec" style="font-size: 0.8rem; margin-top: 1rem;">Once locked, no new members can join.</p>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Participants List -->
+<div class="card">
+    <div class="flex-between">
+        <h3>Participants</h3>
+        <span class="tag" id="p-count">{{ participants|length }}</span>
+    </div>
+    <div id="participant-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+        {% for p in participants %}
+        <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px; text-align: center;">
+            <div style="font-weight: 600;">{{ p.username }}</div>
+            {% if p._id|string == room.admin_id %} 
+            <div style="color: var(--primary); font-size: 0.7rem; font-weight: bold; margin-top: 5px;">HOST</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const roomCode = "{{ room.code }}";
+    const currentUserId = "{{ current_user.id }}";
+    const adminId = "{{ room.admin_id }}";
+    const initialLockState = {{ room.is_locked | tojson }};
+
+    setInterval(fetchRoomStatus, 3000);
+
+    function fetchRoomStatus() {
+        fetch(`/api/room/${roomCode}`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('p-count').innerText = data.count;
+
+                const list = document.getElementById('participant-list');
+                list.innerHTML = '';
+                data.participants.forEach(p => {
+                    let badge = '';
+                    if(p.id === adminId) badge = `<div style="color: var(--primary); font-size: 0.7rem; font-weight: bold; margin-top: 5px;">HOST</div>`;
+                    
+                    const div = document.createElement('div');
+                    div.style.cssText = "background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px; text-align: center;";
+                    div.innerHTML = `<div style="font-weight: 600;">${p.username}</div>${badge}`;
+                    list.appendChild(div);
+                });
+
+                if (initialLockState === false && data.is_locked === true) {
+                    window.location.reload();
+                }
+            })
+            .catch(err => console.error("Error polling room:", err));
+    }
+</script>
+{% endblock %}

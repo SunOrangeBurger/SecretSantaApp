@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 2rem auto;">
+    <h2 style="text-align: center;">
+        {% if mode == 'login' %}Login{% else %}Register{% endif %}
+    </h2>
+    
+    <form method="POST">
+        <label class="text-secondary">Username</label>
+        <input type="text" name="username" required>
+        
+        <label class="text-secondary">Password</label>
+        <input type="password" name="password" required>
+        
+        <button type="submit" class="btn btn-primary btn-block">
+            {% if mode == 'login' %}Enter{% else %}Join{% endif %}
+        </button>
+    </form>
+    
+    <div style="text-align: center; margin-top: 1rem;">
+        {% if mode == 'login' %}
+            <a href="{{ url_for('register') }}" class="text-muted">Need an account? Sign up</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="text-muted">Have an account? Login</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

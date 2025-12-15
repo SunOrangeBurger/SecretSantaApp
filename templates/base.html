@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Santa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Vibrant & Sleek Theme */
+            --bg-primary: #0a0a0a;
+            --bg-gradient: radial-gradient(circle at top right, #1f1418, #0a0a0a);
+            
+            /* Glass Surface */
+            --surface: rgba(30, 26, 28, 0.7);
+            --surface-border: rgba(255, 255, 255, 0.08);
+
+            /* Vibrant Accents */
+            --primary: #FF3366;       /* Vibrant Rose */
+            --primary-grad: linear-gradient(135deg, #FF3366 0%, #D61A4C 100%);
+            
+            --secondary: #00E676;     /* Vibrant Matcha */
+            --secondary-grad: linear-gradient(135deg, #00E676 0%, #00B359 100%);
+            
+            --accent: #880E4F;        /* Deep Burgundy */
+            
+            --text-main: #FFFFFF;
+            --text-sec: #B0B0B0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background: var(--bg-primary);
+            background-image: var(--bg-gradient);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+            width: 100%;
+            flex: 1; /* Ensures footer pushes to bottom */
+        }
+
+        h1, h2, h3 { font-weight: 700; margin-bottom: 1rem; letter-spacing: -0.5px; }
+        h1 { background: var(--primary-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Modern Glass Cards */
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            margin-bottom: 2rem;
+            border: 1px solid var(--surface-border);
+        }
+
+        /* Sleek Inputs */
+        input[type="text"], input[type="password"], input[type="date"], textarea {
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 1.2rem;
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 1px solid #333;
+            color: white;
+            border-radius: 12px;
+            outline: none;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus { border-color: var(--primary); }
+
+        /* Gradient Buttons */
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-align: center;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
+
+        .btn-primary { background: var(--primary-grad); color: white; }
+        .btn-secondary { background: var(--secondary-grad); color: #003314; }
+        .btn-block { display: block; width: 100%; }
+
+        /* Utility */
+        .text-sec { color: var(--text-sec); }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .tag {
+            background: rgba(0, 230, 118, 0.15);
+            color: var(--secondary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .flash { padding: 15px; border-radius: 12px; margin-bottom: 1.5rem; font-weight: 500; }
+        .flash.error { background: rgba(255, 51, 102, 0.2); color: #ff8fa3; border: 1px solid #ff3366; }
+        .flash.success { background: rgba(0, 230, 118, 0.2); color: #69f0ae; border: 1px solid #00e676; }
+
+        nav {
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; color: white; }
+        .logo span { color: var(--primary); }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/" class="logo">Secret<span>Santa</span></a>
+        {% if current_user.is_authenticated %}
+        <div>
+            <span class="text-sec" style="margin-right: 15px;">{{ current_user.username }}</span>
+            <a href="{{ url_for('logout') }}" style="font-weight: 600; font-size: 0.9rem;">Logout</a>
+        </div>
+        {% endif %}
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 3rem 0 2rem; opacity: 0.4; transition: opacity 0.3s;">
+        <style>
+            footer:hover { opacity: 1; }
+            .footer-link { color: var(--text-sec); font-size: 0.8rem; text-decoration: none; }
+            .footer-link:hover { color: var(--primary); }
+        </style>
+        <a href="{{ url_for('credits') }}" class="footer-link">Made by Arun Hariharan</a>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

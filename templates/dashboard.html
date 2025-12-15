@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="text-align: center; margin-bottom: 2rem;">
+    <h1>Dashboard</h1>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+    
+    <!-- Create Room -->
+    <div class="card">
+        <h3>Create Event</h3>
+        <p class="text-sec" style="margin-bottom: 1rem;">Event Name</p>
+        <form method="POST">
+            <input type="text" name="room_name" placeholder="" required>
+            <input type="date" name="exchange_date" required>
+            
+            <label class="text-sec" style="font-size: 0.9rem; display: block; margin-bottom: 8px;">Your Preferences</label>
+            <textarea name="preferences" rows="1" placeholder=""></textarea>
+            
+            <button class="btn btn-primary btn-block">Create & Join Room</button>
+        </form>
+    </div>
+
+    <!-- Join Room -->
+    <div class="card">
+        <h3>Join Event</h3>
+        <p class="text-sec" style="margin-bottom: 1rem;">Enter the room code.</p>
+        <form action="{{ url_for('join_room') }}" method="POST">
+            <input type="text" name="room_code" placeholder="" required>
+            
+            <label class="text-sec" style="font-size: 0.9rem; display: block; margin-bottom: 8px;">Your Preferences</label>
+            <textarea name="preferences" rows="1" placeholder=""></textarea>
+            
+            <button class="btn btn-secondary btn-block">Join Party</button>
+        </form>
+    </div>
+</div>
+
+<!-- My Rooms List -->
+<h3 style="margin-bottom: 1.5rem;">Your Events</h3>
+{% if rooms|length == 0 %}
+    <div class="card" style="text-align: center; padding: 3rem;">
+        <p class="text-sec">No events found. Create or join one above!</p>
+    </div>
+{% else %}
+    <div style="display: grid; gap: 1rem;">
+    {% for room in rooms %}
+    <a href="{{ url_for('room', code=room.code) }}">
+        <div class="card flex-between" style="padding: 1.5rem; margin-bottom: 0; transition: transform 0.2s;">
+            <div>
+                <div style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.3rem;">{{ room.name }}</div>
+                <div class="text-sec" style="font-size: 0.9rem;">{{ room.exchange_date }}</div>
+            </div>
+            <div>
+                {% if room.is_locked %}
+                <span style="color: var(--primary); font-weight: bold; font-size: 0.9rem;">LOCKED</span>
+                {% else %}
+                <span class="tag">OPEN</span>
+                {% endif %}
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}
